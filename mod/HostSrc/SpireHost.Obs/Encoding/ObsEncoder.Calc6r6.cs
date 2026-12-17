@@ -210,9 +210,10 @@ public sealed partial class ObsEncoder
         else if (_ctx.RunManager?.RewardsSetSynchronizer is { } rss)
         {
             List<RewardsSetSynchronizer.PlayerRewardState>? states = rss._rewardStates;
-            if (states != null && seat >= 0 && seat < states.Count)
+            int rawSeat = RealSeatOf(SeatPlayer(seat));
+            if (states != null && rawSeat >= 0 && rawSeat < states.Count)
             {
-                List<RewardsSetSynchronizer.RewardsSetState> st = states[seat].rewardsStack;
+                List<RewardsSetSynchronizer.RewardsSetState> st = states[rawSeat].rewardsStack;
                 if (st != null && st.Count > 0)
                 {
                     activeSet = st[st.Count - 1].set;
@@ -252,7 +253,7 @@ public sealed partial class ObsEncoder
         {
             seat = 0;
         }
-        Player player = _run.Players[seat];
+        Player player = SeatPlayer(seat);
 
         // ---- I-12: Full Act GrabBag encounter history from public MapPointHistory[CurrentActIndex] ----
         int actId = _w.Global[Gl.ActId];
@@ -481,7 +482,7 @@ public sealed partial class ObsEncoder
         // Static fallback when Calc6r6Truth is ON without ResetFlag.Calc
         int seat = _d != null && _d.ActingSeat >= 0 ? _d.ActingSeat : 0;
         if (seat >= _nSeats) seat = 0;
-        bool hasTender = FindPowerFast<TenderPower>(_run.Players[seat].Creature) != null;
+        bool hasTender = FindPowerFast<TenderPower>(SeatPlayer(seat).Creature) != null;
         int nCr = _w.Count(T.Creatures);
         int allyCount = _cs._allies.Count;
         List<Creature> enemies = _cs._enemies;

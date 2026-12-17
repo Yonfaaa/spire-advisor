@@ -1,5 +1,13 @@
 # SpireAdvisor — Slay the Spire 2 AI Advisor & Auto-Play Mod
 
+## 联机版 / Co-op fork
+
+基于上游 v1.9.0（STS2 v0.115.0），移植自 [kongtou20070406 的联机补丁 #9](https://github.com/YuuLuo/spire-advisor/pull/9)。进入多人对局后，HUD 显示 `[联机2P]` 等人数标识，只给本机玩家建议。联机时禁用 F9 单步操作和 F10 自动爬塔，单人模式保留原有功能。沿用单人权重，胜率和团队配合建议仅供参考。
+
+请使用本分支的 `mod/SpireAdvisor.csproj` 编译 DLL（[编译依赖](mod/refs/README.md)），退出游戏后备份并替换 v1.9.0 安装包中的 `mod/SpireAdvisor/SpireAdvisor.dll`。下方上游下载链接不含联机补丁。此改动不适用于独立的 Modelib 适配器。
+
+This fork ports [upstream PR #9](https://github.com/YuuLuo/spire-advisor/pull/9) to v1.9.0, including Calc6r6. Build the standalone mod from this branch. Co-op advice is local and read-only; single-player weights do not model team strategy. F9 and auto-play are disabled during co-op.
+
 > **中文简介**：《杀戮尖塔2》（v0.115.0）游戏内实时 AI 决策顾问与可观赏自动爬塔 Mod（**v1.9.0**）。内置零 Python 自动引导本地推理服务（国内多镜像自动测速与防龟速下载），完整支持最新 `Calc6r6`（`reset_flags=268434203`，34 表，100% 动态兼容 `Calc6r4`）、全 6 角色 1207 专精控制架构（v2.2）与恐惧模式（Dread）开源 [SpireNet](https://github.com/YuuLuo/spirenet) 强化学习模型，支持标准/恐惧模式感知自动选模、恐惧模式结算自动重开、F11 自定义速度模板、单语言界面切换、掌机可点击折叠 HUD 与实时缩放，实时展示动作概率、胜率 P(Win)、顶栏实时胜率、局面估值 V 与游戏画面 Top-K 高亮框，支持单步辅助点击（F9）与可观赏自动爬塔（F10）。默认只读、不改游戏规则与存档。
 >
 > **English Summary**: Real-time AI tactical advisor overlay, native top-bar live win-rate indicator, on-screen Top-K highlights, single-step assist (F9), and watchable auto-play (F10) for **Slay the Spire 2 (v0.115.0)** (**v1.9.0**), backed by an auto-managed pure-Python zero-Python local [SpireNet](https://github.com/YuuLuo/spirenet) inference server with full `Calc6r6` (`reset_flags=268434203`, 100% `Calc6r4` backward compatible), 1207 per-character control modules, & Dread-mode support across all 6 characters, Standard-vs-Dread mode-aware auto model switching, Dread-mode auto-restart, F11 Custom Speed Presets, single-language UI selector, handheld clickable fold/details controls, and live HUD scale / Top-N / Top-P filtering. Strictly fair-play (public screen state only), read-only by default, cross-platform Windows & macOS.

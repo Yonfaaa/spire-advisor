@@ -3,6 +3,8 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Godot;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Characters;
 using MegaCrit.Sts2.Core.Nodes;
@@ -161,9 +163,10 @@ public sealed class AutoPlay
         // Always remember the player's actual mode, character, ascension & rotating Dread flag even before F10 Auto-Play
         // is turned on, so Auto-Restart ("AUTO" / -1) seamlessly continues the same mode, character & ascension after game over.
         RunState? observedRun = RunManager.Instance.DebugOnlyGetState();
-        if (observedRun != null && observedRun.Players.Count > 0)
+        if (observedRun != null && observedRun.Players.Count == 1)
         {
-            string? entry = observedRun.Players[0].Character?.Id.Entry;
+            Player me = observedRun.Players[0];
+            string? entry = me.Character?.Id.Entry;
             if (!string.IsNullOrWhiteSpace(entry))
             {
                 _lastRunCharacter = entry.ToUpperInvariant();
@@ -174,6 +177,20 @@ public sealed class AutoPlay
                 _lastRunGameMode = observedRun.GameMode;
             }
             _lastRunRotatingDread = observedRun.Players[0].ExtraFields?.IsPlayingRotatingCharacter ?? false;
+        }
+
+        // Hard safety guard: Auto-Play must never run in multiplayer sessions.
+        if (observedRun != null && observedRun.Players.Count > 1)
+        {
+            if (Enabled)
+            {
+                Enabled = false;
+                Log.Info("autoplay: force-disabled in multiplayer run");
+            }
+            ResetPending();
+            _hasMousePos = false;
+            _lastClearedHoverControl = null;
+            return;
         }
 
         if (!Enabled)
@@ -353,7 +370,7 @@ public sealed class AutoPlay
         }
 
         ScanResult? scan = loop.LastScan;
-        if (scan == null || scan.State is ScanState.NoRun or ScanState.Multiplayer or ScanState.Busy)
+        if (scan == null || scan.State is ScanState.NoRun or ScanState.Multiplayer or ScanState.Busy || scan.IsMultiplayer)
         {
             _pendingSig = 0;
             return;
